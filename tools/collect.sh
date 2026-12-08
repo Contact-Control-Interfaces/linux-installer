@@ -71,14 +71,21 @@ one() {
 
 targets=("22.04 amd64" "22.04 arm64" "24.04 amd64" "24.04 arm64")
 
-# --- Core: runtime .deb, dev .deb and a tarball per Ubuntu release and arch --
+# --- Core: runtime .deb, dev .deb, Python .deb and a tarball per Ubuntu ------
+# release and arch. Core releases before v3.0.4 have no Python package; one
+# that has any must have it for every target.
 if [ -n "$(field core tag)" ]; then
-    fetch core 'libcontactci-core*.deb' 'contactci-core_*.tar.gz' 'SHA256SUMS.txt'
+    fetch core 'libcontactci-core*.deb' 'python3-contactci_*.deb' 'contactci-core_*.tar.gz' 'SHA256SUMS.txt'
+    shopt -s nullglob
+    python=("$work"/core/python3-contactci_*.deb)
+    shopt -u nullglob
     for target in "${targets[@]}"; do
         read -r ubuntu arch <<<"$target"
-        for glob in "libcontactci-core[0-9]*_ubuntu${ubuntu}_${arch}.deb" \
-                    "libcontactci-core-dev_*_ubuntu${ubuntu}_${arch}.deb" \
-                    "contactci-core_*_ubuntu${ubuntu}_${arch}.tar.gz"; do
+        globs=("libcontactci-core[0-9]*_ubuntu${ubuntu}_${arch}.deb"
+               "libcontactci-core-dev_*_ubuntu${ubuntu}_${arch}.deb"
+               "contactci-core_*_ubuntu${ubuntu}_${arch}.tar.gz")
+        [ ${#python[@]} -eq 0 ] || globs+=("python3-contactci_*_ubuntu${ubuntu}_${arch}.deb")
+        for glob in "${globs[@]}"; do
             file="$(one "$work/core/$glob")"
             verified core "$file"
             cp "$file" "$out/"

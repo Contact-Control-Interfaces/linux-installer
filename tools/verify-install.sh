@@ -9,8 +9,10 @@
 #   2. a C program built against the dev package opens a Session, as a user
 #      whose only extra group is contactci (tests/smoke.c);
 #   3. the Service reports the version the bundle pins;
-#   4. the Manager, when the bundle has one, installs beside them;
-#   5. everything removes cleanly.
+#   4. when the bundle has Core's Python package, a Python program opens a
+#      Session the same way (tests/smoke.py);
+#   5. the Manager, when the bundle has one, installs beside them;
+#   6. everything removes cleanly.
 #
 # Needs systemd and sudo, so it runs on a real machine or a CI runner, not in
 # a plain container. It installs and removes packages on the host.
@@ -35,13 +37,15 @@ shopt -s nullglob
 packages=("$bundle"/contactci-service_*_"$suffix".deb
           "$bundle"/libcontactci-core[0-9]*_"$suffix".deb
           "$bundle"/libcontactci-core-dev_*_"$suffix".deb)
+python=("$bundle"/python3-contactci_*_"$suffix".deb)
 manager=("$bundle"/contactci-manager_*_"$arch".deb)
 shopt -u nullglob
 [ ${#packages[@]} -eq 3 ] || die "expected the Service, Core and Core dev packages for $suffix, found ${#packages[@]}"
+[ ${#python[@]} -le 1 ] || die "expected at most one Python package for $suffix, found ${#python[@]}"
 
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq
-sudo apt-get install -y -qq "${packages[@]}" gcc libc6-dev
+sudo apt-get install -y -qq "${packages[@]}" "${python[@]}" gcc libc6-dev
 
 echo "== the Service"
 systemctl is-enabled contactci || die "contactci.service isn't enabled"
@@ -57,6 +61,14 @@ chmod 755 "$work" "$work/smoke"
 sudo setpriv --reuid="$(id -u)" --regid=contactci --clear-groups "$work/smoke" "$service_version" \
     || { sudo journalctl -u contactci --no-pager | tail -n 20; die "the smoke Session failed"; }
 
+if [ ${#python[@]} -eq 1 ]; then
+    echo "== a Session through Core's Python binding"
+    # The system Python, which is where the package installs, not one on PATH
+    sudo setpriv --reuid="$(id -u)" --regid=contactci --clear-groups \
+        /usr/bin/python3 -I "$root/tests/smoke.py" "$service_version" \
+        || { sudo journalctl -u contactci --no-pager | tail -n 20; die "the Python smoke Session failed"; }
+fi
+
 if [ ${#manager[@]} -eq 1 ]; then
     echo "== the Manager"
     sudo apt-get install -y -qq "${manager[0]}"
@@ -65,6 +77,10 @@ if [ ${#manager[@]} -eq 1 ]; then
 fi
 
 echo "== removal"
-sudo apt-get purge -y -qq contactci-service libcontactci-core-dev "$(dpkg-deb -f "${packages[1]}" Package)"
+removed=(contactci-service libcontactci-core-dev "$(dpkg-deb -f "${packages[1]}" Package)")
+[ ${#python[@]} -eq 0 ] || removed+=(python3-contactci)
+sudo apt-get purge -y -qq "${removed[@]}"
 ! systemctl is-active --quiet contactci || die "contactci.service is still running after removal"
+[ ! -e /usr/lib/python3/dist-packages/contactci ] \
+    || die "/usr/lib/python3/dist-packages/contactci is still there after removal"
 echo "bundle ok on $suffix"
