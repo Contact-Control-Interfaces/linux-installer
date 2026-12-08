@@ -8,7 +8,7 @@
 components:
   core:
     repo: Contact-Control-Interfaces/legacycore
-    tag: v3.0.3
+    tag: v3.0.4
   service:
     repo: Contact-Control-Interfaces/linux-service
     tag: v0.1.0
