@@ -68,8 +68,10 @@ gcc tests/smoke.c -o smoke -lccic
 With the Python binding installed, [`tests/smoke.py`](tests/smoke.py) does the same from Python:
 
 ```sh
-python3 tests/smoke.py
+/usr/bin/python3 tests/smoke.py
 ```
+
+The package installs for Ubuntu's own Python, `/usr/bin/python3`. Another interpreter, such as an active virtual environment's, reports `No module named 'contactci'` unless that environment was created with `--system-site-packages`.
 
 `Failed to open pipe` means the Service is not running. A permission error means your user is not in the `contactci` group yet, or has not logged in again since being added.
 
