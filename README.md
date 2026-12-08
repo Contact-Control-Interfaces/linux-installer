@@ -7,6 +7,7 @@ Contact CI software for Linux, as `.deb` packages for Ubuntu on amd64 and arm64.
 | `contactci-service` | The Service: a background (systemd) service that owns the gloves connected over USB or Bluetooth. |
 | `libcontactci-core3` | Core: the libraries an application uses to reach the gloves through the Service. |
 | `libcontactci-core-dev` | The C API header (`contactci.h`) and the `libccic.so` link, for building your own application. |
+| `python3-contactci` | Core's Python binding (`import contactci`), for applications written in Python 3.10 or later. In releases from 0.2.1 on. |
 | `contactci-manager` | The Manager: a desktop application that shows the Service, gloves and connected applications. Not in every release. |
 
 ## Supported machines
@@ -36,7 +37,7 @@ The Manager has one package per architecture (`_amd64`, `_arm64`) that installs 
    sudo apt install ./contactci-service_*_ubuntu24.04_amd64.deb ./libcontactci-core3_*_ubuntu24.04_amd64.deb ./libcontactci-core-dev_*_ubuntu24.04_amd64.deb
    ```
 
-   Leave out `libcontactci-core-dev` on a machine that only runs applications. Add `./contactci-manager_*_amd64.deb` for the Manager.
+   Leave out `libcontactci-core-dev` on a machine that only runs applications. Add `./python3-contactci_*_ubuntu24.04_amd64.deb` for the Python binding, and `./contactci-manager_*_amd64.deb` for the Manager.
 
 4. Let your user use the gloves, then log out and back in:
 
@@ -64,18 +65,24 @@ gcc tests/smoke.c -o smoke -lccic
 ./smoke
 ```
 
+With the Python binding installed, [`tests/smoke.py`](tests/smoke.py) does the same from Python:
+
+```sh
+python3 tests/smoke.py
+```
+
 `Failed to open pipe` means the Service is not running. A permission error means your user is not in the `contactci` group yet, or has not logged in again since being added.
 
 ## Build against Core
 
-Include `<contactci.h>` and link with `-lccic`. `tests/smoke.c` shows the calls that open a Session and reach the haptic state.
+Include `<contactci.h>` and link with `-lccic`. `tests/smoke.c` shows the calls that open a Session and reach the haptic state. From Python, `import contactci`; `tests/smoke.py` shows the same calls.
 
 Without `dpkg`, each release also has `contactci-core_*.tar.gz`: the same libraries and headers as the two Core packages, as an install tree. There is no Service package for other distributions.
 
 ## Remove
 
 ```sh
-sudo apt remove contactci-service libcontactci-core3 libcontactci-core-dev
+sudo apt remove contactci-service python3-contactci libcontactci-core3 libcontactci-core-dev
 ```
 
 Use `purge` to drop the Service's systemd state as well. The `contactci` user and group stay behind, as is usual for system accounts; `sudo userdel contactci` removes them.
