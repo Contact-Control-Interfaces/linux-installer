@@ -95,6 +95,8 @@ The packages are proprietary software, distributed under the Contact CI SDK EULA
 
 Questions and problems: support@contactci.co.
 
+The ROS 2 packages, in the source archive `contactci-ros2_<version>.tar.gz`, have terms of their own, which do not apply to the other packages. Report problems with them to the same address. Each ROS distro is supported until its upstream end of life and no longer: Humble until May 2027, Jazzy until May 2029. Fixes arrive only in a new release, and only the latest release is supported: older releases get no fixes. The terms are the same on amd64 and arm64. The [ROS 2 guide](https://contact-control-interfaces.github.io/maestro-sdk-docs/ros2.html#support) lists what to include in a report and how to collect it.
+
 Security problems: see [SECURITY.md](SECURITY.md).
 
 ## For maintainers: cutting a release
