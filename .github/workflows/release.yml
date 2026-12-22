@@ -18,8 +18,9 @@
 #
 # Repository settings this reads:
 #   vars.SUBMODULE_APP_ID and secrets.SUBMODULE_APP_PRIVATE_KEY
-#                         GitHub App that can read the linux-service and
-#                         manager releases, which are not public
+#                         GitHub App that can read the host-runtime,
+#                         linux-service and manager releases, which are not
+#                         public
 #   secrets.LINEAR_ACCESS_KEY
 #                         the Linux SDK pipeline's access key; without it the
 #                         `linear` job is skipped
@@ -83,7 +84,7 @@ jobs:
           private-key: ${{ secrets.SUBMODULE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: |
-            legacycore
+            host-runtime
             linux-service
             manager
 
@@ -232,7 +233,7 @@ jobs:
           private-key: ${{ secrets.SUBMODULE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: |
-            legacycore
+            host-runtime
             linux-service
             manager
 
