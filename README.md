@@ -5,7 +5,7 @@ Contact CI software for Linux, as `.deb` packages for Ubuntu on amd64 and arm64.
 | Package | What it is |
 | -- | -- |
 | `contactci-service` | The Service: a background (systemd) service that owns the gloves connected over USB or Bluetooth. |
-| `libcontactci-core3` | Core: the libraries an application uses to reach the gloves through the Service. |
+| `libcontactci-core3` | Core: the library an application uses to reach the gloves through the Service. |
 | `libcontactci-core-dev` | The C API header (`contactci.h`) and the `libccic.so` link, for building your own application. |
 | `python3-contactci` | Core's Python binding (`import contactci`), for applications written in Python 3.10 or later. In releases from 0.2.1 on. |
 | `contactci-manager` | The Manager: a desktop application that shows the Service, gloves and connected applications. Not in every release. |
@@ -79,7 +79,7 @@ The package installs for Ubuntu's own Python, `/usr/bin/python3`. Another interp
 
 Include `<contactci.h>` and link with `-lccic`. `tests/smoke.c` shows the calls that open a Session and reach the haptic state. From Python, `import contactci`; `tests/smoke.py` shows the same calls.
 
-Without `dpkg`, each release also has `contactci-core_*.tar.gz`: the same libraries and headers as the two Core packages, as an install tree. There is no Service package for other distributions.
+Without `dpkg`, each release also has `contactci-core_*.tar.gz`: the same library and headers as the two Core packages, as an install tree. There is no Service package for other distributions.
 
 ## Remove
 

@@ -12,7 +12,7 @@ If you cannot use GitHub, write to support@contactci.co and ask for a private ch
 
 This repository is the public home of Contact CI software for Linux, so report here any problem in:
 
-- the packages attached to its releases: the Service (`contactci-service`), Core (`libcontactci-core3`, `libcontactci-core-dev`) and the Manager (`contactci-manager`);
+- the packages attached to its releases: the Service (`contactci-service`), Core (`libcontactci-core3`, `libcontactci-core-dev`, `python3-contactci`) and the Manager (`contactci-manager`);
 - this repository's scripts, test program or workflows.
 
 ## What helps
