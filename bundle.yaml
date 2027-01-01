@@ -14,4 +14,4 @@ components:
     tag: v0.1.0
   manager:
     repo: Contact-Control-Interfaces/manager
-    tag: v2.2.2
+    tag: v2.2.3
