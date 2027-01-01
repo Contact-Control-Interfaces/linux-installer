@@ -49,12 +49,14 @@ if git fetch --quiet origin "$branch" 2>/dev/null; then
 fi
 pr="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
 
-# check <commit>: starts the release workflow on the branch unless that commit
-# already has a run. A pull request opened with the workflow token starts no
-# workflows by itself; the run still shows on the pull request.
+# check <commit>: starts the release workflow on the branch unless this script
+# already started it on that commit. The pull request's own run doesn't count:
+# opened with the workflow token, it waits for a person's approval and has
+# tested nothing. The run started here is listed under Actions, not among the
+# pull request's checks.
 check() {
     local runs
-    runs="$(gh run list --workflow release.yml --commit "$1" --json databaseId --jq 'length')"
+    runs="$(gh run list --workflow release.yml --event workflow_dispatch --commit "$1" --json databaseId --jq 'length')"
     if [ "$runs" = 0 ]; then
         gh workflow run release.yml --ref "$branch"
         echo "Started the release workflow on $branch."
